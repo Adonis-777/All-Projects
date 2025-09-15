@@ -1,0 +1,54 @@
+def get_inverse(matrix):
+    if matrix.shape[0] == matrix.shape[1]:
+        try:
+            return np.linalg.inv(matrix)
+        except np.linalg.LinAlgError:
+            return np.linalg.pinv(matrix)
+    else:
+        return np.linalg.pinv(matrix)
+
+def optimize_production(A, demand):
+    A_inv = get_inverse(A)
+    return np.dot(A_inv, demand)
+
+# Input number of items (rows)
+rows = int(input("Enter the number of items: "))
+
+# Input number of raw materials (columns)
+columns = int(input("Enter the number of raw materials: "))
+
+# Input the matrix of raw material requirements
+elements_str = input(f"Enter all quantities separated by spaces (total {rows * columns} values): ")
+elements_list = list(map(int, elements_str.split()))
+
+if len(elements_list) != rows * columns:
+    print("Error: Number of values entered does not match the specified dimensions.")
+    exit()
+
+# Reshape matrix
+A = np.array(elements_list).reshape(rows, columns)
+print()
+print(f"The given matrix:")
+print(A)
+
+# Input demand quantities for each item
+demand_str = input(f"Enter the demand quantities for each of the {rows} items, separated by spaces: ")
+demand_list = list(map(int, demand_str.split()))
+
+if len(demand_list) != rows:
+    print("Error: Number of demand values does not match number of items.")
+    exit()
+
+# Reshape demand into column vector
+demand_np = np.array(demand_list).reshape(rows, 1)
+print()
+print(f"The demand matrix: ")
+print(demand_np)
+
+# Perform calculation
+result = optimize_production(A, demand_np)
+
+# Output the raw materials required
+print()
+for i in range(columns):
+    print(f"The amount of raw material {i+1} required is: {result[i][0]}")
